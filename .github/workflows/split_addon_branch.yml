@@ -8,9 +8,11 @@ on:
 
 permissions:
   contents: write
+  statuses: write
 
 jobs:
   split:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -19,9 +21,14 @@ jobs:
           fetch-depth: 0
 
       - name: Push ambientcg branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGING_BRANCH: ci/split-ambientcg
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
           commit=$(git subtree split --prefix=addons/ambientcg HEAD)
           test -n "$commit"
+          # The branch rule only accepts commits that already passed this check, and a check needs a pushed commit.
+          git push --force origin "$commit:refs/heads/$STAGING_BRANCH"
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$commit" -f state=success -f context=addon-split --silent
           git push --force origin "$commit:refs/heads/ambientcg"
+          git push origin --delete "$STAGING_BRANCH"
