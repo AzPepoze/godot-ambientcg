@@ -5,6 +5,9 @@ import tarfile
 import os
 import shutil
 
+# GitHub's "latest" GUT release can be the one for an older Godot, so the version is pinned.
+GUT_VERSION = "v9.7.1"
+
 def get_godot_command():
     # Try environment variable first
     env_godot = os.environ.get("GODOT")
@@ -63,22 +66,9 @@ def get_latest_godot_version():
 def ensure_gut():
     if os.path.exists("addons/gut"):
         return False
-    print("=== Downloading Latest GUT ===")
-    
-    token = os.environ.get("GITHUB_TOKEN")
-    url = "https://api.github.com/repos/bitwes/Gut/releases/latest"
-    req = urllib.request.Request(url)
-    if token:
-        req.add_header("Authorization", f"token {token}")
-    
-    try:
-        with urllib.request.urlopen(req) as response:
-            data = json.loads(response.read().decode())
-            tarball_url = data["tarball_url"]
-    except Exception as e:
-        print(f"Error: Failed to fetch latest GUT release ({e}).")
-        return False
+    print(f"=== Downloading GUT {GUT_VERSION} ===")
 
+    tarball_url = f"https://github.com/bitwes/Gut/archive/refs/tags/{GUT_VERSION}.tar.gz"
     file_path, _ = urllib.request.urlretrieve(tarball_url)
     with tarfile.open(file_path, "r:gz") as tar:
         for member in tar.getmembers():
