@@ -44,6 +44,14 @@ Search, download, and automatically import PBR materials and HDRI environments d
 2. Copy the `addons/ambientcg` folder into your project's `addons/` directory.
 3. Navigate to **Project Settings > Plugins** and enable **AmbientCG**.
 
+To add it as a git submodule instead, run this from your project root (the folder that holds `project.godot`):
+
+```bash
+git submodule add -b ambientcg https://github.com/AzPepoze/godot-ambientcg addons/ambientcg
+```
+
+Then enable the plugin the same way as in step 3.
+
 ## USAGE
 
 1. **Launch**: Click the **AmbientCG** button at the top-center of the Godot editor.
