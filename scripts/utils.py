@@ -39,8 +39,13 @@ def run_command(command, description):
         print(f"\nError: Executable '{command[0]}' not found.")
         return False
 
+def with_patch_number(version):
+    # Godot tags its x.y.0 releases as "x.y", but setup-godot only accepts "x.y.z".
+    is_missing_patch = version.count(".") == 1
+    return f"{version}.0" if is_missing_patch else version
+
 def get_latest_godot_version():
-    fallback = "4.3"
+    fallback = "4.3.0"
     token = os.environ.get("GITHUB_TOKEN")
     url = "https://api.github.com/repos/godotengine/godot/releases/latest"
     req = urllib.request.Request(url)
@@ -50,7 +55,7 @@ def get_latest_godot_version():
     try:
         with urllib.request.urlopen(req) as response:
             data = json.loads(response.read().decode())
-            return data["tag_name"].replace("-stable", "")
+            return with_patch_number(data["tag_name"].replace("-stable", ""))
     except Exception as e:
         print(f"Warning: Failed to fetch latest Godot version ({e}). Using fallback: {fallback}")
         return fallback
