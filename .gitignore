@@ -1,5 +1,6 @@
 .godot/
 *.import
+!addons/ambientcg/**/*.import
 export_presets.cfg
 .venv/
 __pycache__/
