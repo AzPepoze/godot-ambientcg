@@ -1,0 +1,27 @@
+name: Split addon branch
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push ambientcg branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          commit=$(git subtree split --prefix=addons/ambientcg HEAD)
+          test -n "$commit"
+          git push --force origin "$commit:refs/heads/ambientcg"
